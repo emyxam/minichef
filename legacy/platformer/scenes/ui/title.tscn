@@ -1,0 +1,134 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/title.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/chef_title.svg" id="2_chef"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_counter_back.svg" id="3_back"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_counter_far.svg" id="4_far"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bg_counter_mid.svg" id="5_mid"]
+[ext_resource type="FontFile" path="res://assets/fonts/fredoka.ttf" id="6_fredoka"]
+
+[sub_resource type="FontVariation" id="FontVariation_logo"]
+base_font = ExtResource("6_fredoka")
+variation_opentype = {2003265652: 700}
+
+[sub_resource type="LabelSettings" id="LabelSettings_logo"]
+font = SubResource("FontVariation_logo")
+font_size = 40
+font_color = Color(1, 0.97, 0.9, 1)
+outline_size = 7
+outline_color = Color(0.231, 0.141, 0.188, 1)
+shadow_size = 0
+shadow_color = Color(0.231, 0.141, 0.188, 0.35)
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="FontVariation" id="FontVariation_tag"]
+base_font = ExtResource("6_fredoka")
+variation_opentype = {2003265652: 500}
+
+[sub_resource type="LabelSettings" id="LabelSettings_tag"]
+font = SubResource("FontVariation_tag")
+font_size = 11
+font_color = Color(0.11, 0.5, 0.48, 1)
+outline_size = 3
+outline_color = Color(1, 0.98, 0.94, 0.9)
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Back" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 240.0
+texture = ExtResource("3_back")
+expand_mode = 1
+
+[node name="Far" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 240.0
+texture = ExtResource("4_far")
+expand_mode = 1
+
+[node name="Mid" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 320.0
+offset_bottom = 250.0
+texture = ExtResource("5_mid")
+expand_mode = 1
+
+[node name="Logo" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 2.0
+offset_bottom = 52.0
+grow_horizontal = 2
+text = "miniChef"
+label_settings = SubResource("LabelSettings_logo")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 48.0
+offset_bottom = 64.0
+grow_horizontal = 2
+text = "Le plat cuit. Toi, tu cours."
+label_settings = SubResource("LabelSettings_tag")
+horizontal_alignment = 1
+
+[node name="Chef" type="Sprite2D" parent="."]
+position = Vector2(118, 128)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_chef")
+hframes = 3
+
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 78.0
+offset_right = 265.0
+offset_bottom = 158.0
+theme_override_constants/separation = 5
+
+[node name="Play" type="Button" parent="Menu"]
+layout_mode = 2
+text = "Jouer"
+
+[node name="Controls" type="Button" parent="Menu"]
+layout_mode = 2
+text = "Commandes"
+
+[node name="Quit" type="Button" parent="Menu"]
+layout_mode = 2
+text = "Quitter"
+
+[node name="Help" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -60.0
+offset_right = 150.0
+offset_bottom = 86.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Back" type="Button" parent="Help"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Retour"

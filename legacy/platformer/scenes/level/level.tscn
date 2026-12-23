@@ -1,0 +1,99 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/level/level.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="2_hud"]
+[ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="3_pause"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Back" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 0.12)
+repeat_size = Vector2(320, 240)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Back"]
+centered = false
+scale = Vector2(0.25, 0.25)
+
+[node name="Far" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0.25, 0.15)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Far"]
+centered = false
+scale = Vector2(0.25, 0.25)
+
+[node name="Mid" type="Parallax2D" parent="."]
+z_index = -8
+scroll_scale = Vector2(0.45, 0.3)
+repeat_size = Vector2(320, 0)
+repeat_times = 3
+
+[node name="Sprite" type="Sprite2D" parent="Mid"]
+centered = false
+scale = Vector2(0.25, 0.25)
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+
+[node name="Decor" type="Node2D" parent="."]
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="HeatTint" type="CanvasModulate" parent="."]
+
+[node name="HeatGlow" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Glow" type="TextureRect" parent="HeatGlow"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -70.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Embers" type="CPUParticles2D" parent="HeatGlow"]
+position = Vector2(160, 186)
+emitting = false
+amount = 24
+lifetime = 2.5
+emission_shape = 3
+emission_rect_extents = Vector2(170, 2)
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 20.0
+initial_velocity_max = 45.0
+color = Color(1, 0.72, 0.35, 0.85)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("2_hud")
+
+[node name="Banner" type="CenterContainer" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="HUD/Banner"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="HUD/Banner/Panel"]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+text = "Servi !"
+horizontal_alignment = 1
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("3_pause")

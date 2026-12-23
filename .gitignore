@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Exports
+/build/
+/export/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/
