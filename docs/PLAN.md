@@ -1,7 +1,7 @@
 # miniChef — Plan d'action et de développement
 
 > Document vivant : on le met à jour à chaque fin de phase et dès qu'une décision change.
-> Dernière mise à jour : 23/12/2026 (sons et musique, frigos de sauvegarde, 12 armes, fluidité, la brigade).
+> Dernière mise à jour : 23/12/2026 (prochaine séance planifiée : rareté, coffres cachés, objets utilisables, plus d'armes, d'objets et de recettes).
 
 ## 1. Vision
 
@@ -180,6 +180,122 @@ fluide, un monde de début qui lance une partie aléatoire »)
 - Saisie d'une graine et défi du jour (#36) : un poste de la brigade s'y prête
 - Brigade qui s'agrandit avec les recettes (décor, nouveaux postes)
 
+### Phase 0 octies — Rareté, coffres, objets utilisables 📋 *(prochaine séance, branche `feature/8-rarete-coffres-objets`)*
+Objectif : rendre chaque partie plus riche à fouiller. Plus de choses à trouver (armes, objets, recettes), des
+**coffres** qui récompensent l'exploration, une **rareté** qui donne envie d'ouvrir le suivant, et des
+**objets utilisables** pour avoir des « cartes à jouer » en combat.
+
+**Demande du 23/12/2026** : « plus d'armes, plus d'objets, plus de recettes ; des coffres dans des salles,
+1 par étage + 1 bonus caché, avec un système de rareté, à mettre en place aussi pour les armes et les
+objets ; des objets utilisables ».
+
+**Réponses du 23/12/2026**
+- **5 niveaux de rareté.**
+- **Coffre caché aléatoire** : environ **10 % de chances par étage** (il n'y en a pas toujours un).
+- **Mur fissuré** : il s'ouvre avec une **explosion**, ou en tirant avec une arme de la **famille explosive**.
+- **Objets utilisables** : recharge par **ennemis tués**.
+- **Râtelier** : les armes **légendaires n'y apparaissent pas** (jamais arme de départ).
+- **Clés** : les coffres s'ouvrent avec des **clés**, ressource **assez rare** qui tombe au hasard des ennemis tués.
+- **Arme de départ = celle du personnage joué.** Un seul personnage aujourd'hui (le chef) ; prévoir **un personnage par poste de la brigade** (le saucier, etc.).
+- **Armes de mêlée** : oui. Moins de portée, mais globalement plus fortes, pour récompenser le risque pris.
+
+**1. Système de rareté** (commun à tout : armes, objets passifs, objets utilisables, coffres)
+
+| Rareté | Couleur | Poids de tirage, étage 1 → 3 | Exemples |
+|---|---|---|---|
+| Commune | crème | 50 → 35 | Poivrier, Siphon, Café serré |
+| Peu commune | vert | 28 → 28 | Tire-bouchon, Lance-olives, Sabots de chef |
+| Rare | bleu | 15 → 22 | Couteaux, Sorbet, Pâte feuilletée |
+| Épique | violet | 6 → 11 | Baguette laser, Wok, Œil du chef |
+| Légendaire | doré | 1 → 4 | armes et objets uniques, un seul par partie au plus |
+
+- Chaque entrée de `Defs` reçoit une `rarity`. Un tirage = d'abord la rareté (poids selon l'étage et le coffre), puis l'objet dans cette rareté.
+- Visuel : liseré et lueur de la couleur de rareté au sol, dans l'épicerie, sur le râtelier et dans le choix « 1 parmi 3 ». Bruitage d'ouverture différent selon la rareté.
+- Prix de l'épicerie selon la rareté (ex. 20 / 30 / 45 / 65 / 95 pièces).
+- Bonus « chance » possibles (objet ou recette) qui décalent les poids vers le haut.
+
+**2. Coffres**
+- **Coffre d'étage** (1 par étage) : posé dans une salle de combat tirée au hasard, il s'ouvre quand la salle est nettoyée. Rareté tirée (commune à épique), contenu : une arme, un objet passif ou un objet utilisable de cette rareté.
+- **Coffre caché** (en bonus, **~10 % de chances par étage**, tiré avec la graine) : dans une **salle secrète** non reliée au plan visible, derrière un mur fissuré (repère discret). Le mur s'ouvre avec une **explosion** (piment kamikaze, objet « bombe de farine ») ou en tirant avec une arme de la **famille explosive** (Lance-œufs, Cocotte-minute…). Rareté au moins rare, chance de légendaire plus forte. N'apparaît pas sur la mini-carte avant d'être trouvé.
+- Coffres de couleur selon la rareté (4 nouvelles images), animation d'ouverture plus marquée pour épique et légendaire.
+- Les coffres et la salle secrète sont enregistrés au frigo (déjà ouverts ou non).
+- **Clés** : il faut **une clé** pour ouvrir un coffre (coffre d'étage comme coffre caché). Elles tombent **au hasard des ennemis tués** (ordre d'idée : ~2 % par ennemi, un peu plus pour les ennemis coûteux et les élites, garantie d'une clé par boss à régler), ressource **rare** : on ne peut pas tout ouvrir, il faut choisir. Compteur de clés dans l'interface, clés gardées d'un étage à l'autre (pas d'une partie à l'autre), enregistrées au frigo. Pistes : clé à l'épicerie (chère), objet « trousseau » qui augmente la chance de clé.
+
+**3. Plus d'armes : une centaine** (12 → ~100, chacune avec sa rareté)
+
+> Décision du 23/12/2026 : viser **environ 100 armes**. À cette échelle, on ne fait plus chaque arme à la
+> main : on construit un **système d'armes par familles**, puis on remplit le catalogue.
+
+- **Familles de tir** (~12 comportements codés une fois) : rafale simple, gerbe (fusil), perforant, rebond, explosif, tête chercheuse, boomerang, tir chargé, flamme continue, rayon (laser), poison et flaques au sol, arc électrique entre ennemis, projectiles qui se divisent, mêlée courte (louche, hachoir).
+- **Une arme = une entrée de données** : famille + réglages (cadence, dégâts, portée, dispersion, nombre de projectiles…) + effets (brûlure, ralentissement, poison, recul) + rareté + son + image. Les variantes d'une même famille doivent quand même se jouer différemment (pas 100 fois le même pistolet recoloré).
+- **Art à l'échelle** : le générateur d'images construit les armes à partir de pièces (corps d'ustensile, canon, réservoir, poignée) et de palettes, avec des dessins dédiés pour les épiques et les légendaires ; sons dérivés par famille (hauteur, timbre, enveloppe).
+- **Répartition visée** : ~35 communes, ~25 peu communes, ~20 rares, ~13 épiques, ~7 légendaires ; une partie seulement disponible au départ, le reste débloqué par recettes et découvertes.
+- **Râtelier** : la brigade devient une vraie collection (pages, filtres par famille et rareté, compteur « 37 / 100 »). Les légendaires y figurent mais ne sont jamais une arme de départ. Avec les personnages (voir plus bas), **l'arme de départ est celle du personnage joué** : le râtelier ne sert plus à la choisir, il devient la vitrine des armes découvertes.
+- **Armes de mêlée** (louche, hachoir, rouleau à pâtisserie, fouet, couperet…) : coup en arc devant le chef, **portée courte mais dégâts nettement plus élevés** que les armes à distance de même rareté (ordre d'idée : +60 à +100 % de dégâts par seconde), pour récompenser le risque. Pistes : un coup de mêlée détruit les projectiles ennemis qu'il touche ; recul sur les ennemis ; associations dédiées (ex. Gant de four + Couperet). Famille à part entière dans le système d'armes.
+- **Étalement** : trop gros pour une seule séance. Séance 1 : le système de familles et ~30 armes. Ensuite, par lots de ~25 armes par séance, testées automatiquement (chaque arme tire, touche, ne bloque pas le jeu) et réglées au robot joueur.
+- Idées : Râpe à fromage (gerbe de copeaux), Poche à douille (crème qui colle et ralentit), Rouleau à pâtisserie (roule et écrase en ligne), Mandoline (lames qui rebondissent), Cocotte-minute (tir chargé, explosion de vapeur), Seringue à marinade (poison qui se propage), Pistolet à miel (flaques collantes), Canon à pop-corn (grains qui éclatent en deux), Hachoir boomerang, Moulin à piment (flammes en spirale), Fouet électrique (arc entre ennemis proches), **légendaire** : Fusil à champagne (bouchon perforant + pluie de bulles).
+- Nouveaux mécanismes de projectile à prévoir : tir chargé, poison, flaques au sol, arc électrique, division.
+
+**4. Plus d'objets passifs** (les « bonus » actuels deviennent des **objets**, 20 → 40 environ)
+- Ils gardent le tirage 1 parmi 3 (cloche, boss) et entrent aussi dans les coffres et l'épicerie, avec leur rareté.
+- Idées : Gant de four (immunité à la brûlure), Toque étoilée (+1 emplacement d'arme, légendaire), Livre de cuisine de mamie (chance +), Tablier à poches (+1 charge d'objet utilisable), Sel fin (les ennemis lâchent plus de pièces), Bouillon cube (soin à chaque boss), Coquille d'œuf (bouclier qui absorbe un coup par salle)…
+- Voir les **associations** ci-dessous.
+
+**4 bis. Associations (synergies)**
+
+> Décision du 23/12/2026 : les associations se font **entre armes et objets**, pas seulement entre objets.
+
+- Trois sortes : **arme + objet** (le cœur du système), **objet + objet**, **arme + arme** (les deux portées en même temps).
+- Exemples : Salière chercheuse + Œil du chef → les cristaux se divisent en touchant ; Chalumeau + Gant de four → la flamme devient un cône deux fois plus large ; Lance-œufs + Levure → explosions en chaîne ; Wok boomerang + Aimant à frigo → le wok ramène les pièces ; Siphon + Poche à douille (deux armes) → la crème colle et ralentit ; Pistolet à sorbet + Glaçage → les ennemis ralentis gèlent sur place.
+- **Données** : une table d'associations dans `Defs` (éléments requis, nom, effet), vérifiée à chaque changement d'arme ou d'objet. Effet = modificateur de statistiques, nouvel effet de projectile, ou changement de comportement.
+- **Lisibilité** : bannière « Association : … » à l'activation, icône sur l'arme ou l'objet concerné ; dans le choix « 1 parmi 3 » et à l'épicerie, un repère quand l'objet proposé crée une association avec ce qu'on porte.
+- **Collection** : un « carnet des associations » à la brigade, rempli au fil des découvertes (les associations inconnues restent cachées).
+- **Volume visé** : ~40 associations au départ, puis au fil des lots d'armes ; une association au moins pour chaque arme épique ou légendaire.
+
+**5. Objets utilisables** (nouveau)
+- Un emplacement d'objet utilisable, nouvelle touche **F** (manette : B). Affiché dans l'interface avec sa jauge de recharge.
+- Recharge **par ennemis tués** (de ~8 à ~30 selon la puissance de l'objet ; les boss comptent pour plusieurs), certains à usage unique.
+- Idées : Couvercle-bouclier (bloque les tirs devant soi 3 s), Sifflet de service (étourdit les ennemis de la salle), Extincteur (efface les tirs ennemis proches), Bombe de farine (explosion qui ouvre les murs fissurés), Minuteur de cuisine (ralentit le temps 4 s), Trousse de secours (soin d'un cœur, usage unique), Monte-plat de poche (téléporte au début de la salle), Aimant géant (attire tout le butin de l'étage).
+- On en trouve dans les coffres, à l'épicerie et sur les boss ; en prendre un nouveau pose l'ancien au sol.
+
+**5 bis. Personnages : un par poste de la brigade**
+- Aujourd'hui, un seul personnage jouable : **le chef** (arme de départ : le Poivrier).
+- Prévoir un personnage par poste, chacun avec **son arme de départ fixe**, un **trait** passif et un dessin propre. Pistes :
+  - **le saucier** : Siphon à chantilly ou Louche (mêlée) ; trait : les sauces ralentissent ;
+  - **le pâtissier** : Poche à douille ; trait : +1 cœur, glissade plus lente ;
+  - **le rôtisseur** : Chalumeau ; trait : immunisé à la brûlure ;
+  - **le poissonnier** : Couperet (mêlée) ; trait : les coups de mêlée renvoient les tirs ;
+  - **le boulanger** : Baguette ; trait : plus de pièces ;
+  - **le commis** : arme tirée au hasard à chaque partie ; trait : une clé au départ.
+- **Choix du personnage dans la brigade** : chaque personnage débloqué se tient à son poste ; on lui parle pour le jouer.
+- **Déblocage** : par recettes, ou par exploits (battre un boss, finir une partie avec tel personnage…).
+- Le dessin du chef sert de base (même gabarit d'images), avec tenue, accessoire et couleurs propres à chaque poste.
+
+**6. Plus de recettes** (6 → 14 environ)
+- Nouveaux ingrédients possibles (beurre, sucre, herbes, sel) pour varier les combinaisons.
+- Ce qu'elles débloquent : nouvelles armes et nouveaux objets dans le donjon, un objet utilisable au départ, chance de rareté +, coffre d'étage toujours rare ou mieux, un 2ᵉ frigo par étage, une remise à l'épicerie, une salle secrète indiquée sur la carte…
+- Le livre de recettes de la brigade montre les recettes encore cachées sous forme d'énigmes (« un plat sucré, doré, qui se retourne »).
+
+| Ticket | Sujet |
+|---|---|
+| #46 | **Rareté** (5 niveaux) : champ `rarity` partout, tirage pondéré par étage, couleurs et lueurs, prix de l'épicerie, écran de choix et râtelier (légendaires exclues de l'arme de départ) |
+| #47 | **Coffres** : coffre d'étage dans une salle de combat + coffre caché (~10 % par étage) en salle secrète (mur fissuré : explosion ou arme explosive), coffres de 5 couleurs, sauvegarde au frigo |
+| #48 | **Objets utilisables** : emplacement, touche F / B, recharge par ennemis tués, 8 objets, interface |
+| #49 | **Système d'armes par familles** (~12 comportements, dont tir chargé, poison, flaques, arc, division, mêlée), génération d'images par pièces et palettes, sons par famille |
+| #49b | **Catalogue d'armes, par lots** : ~30 armes à la première séance, puis lots de ~25, jusqu'à ~100 ; râtelier en collection (pages, filtres, compteur) |
+| #50 | **Objets passifs** : ~20 nouveaux, passage « bonus » → « objets » |
+| #50b | **Associations** arme + objet, objet + objet, arme + arme : table de données, activation, bannière, repère dans les choix, carnet à la brigade (~40 au départ) |
+| #51 | **Recettes** : ~8 nouvelles, nouveaux ingrédients, nouveaux déblocages, énigmes dans le livre |
+| #51b | **Clés** : chute aléatoire sur les ennemis tués (rare), compteur, coût d'ouverture des coffres, sauvegarde au frigo |
+| #51c | **Mêlée** : famille d'armes de mêlée (arc, portée courte, dégâts élevés, destruction des tirs ennemis), premières armes |
+| #51d | **Personnages** : structure « un personnage = arme de départ + trait + dessin », choix dans la brigade, le chef d'abord puis le saucier comme 2ᵉ personnage ; le râtelier devient une vitrine |
+| #52 | Tests (tirages de rareté sur des milliers de graines, salle secrète accessible, objets utilisables) et réglage au robot joueur |
+
+**Questions encore ouvertes**
+1. Avec ~100 armes : combien sont trouvables dans le donjon dès la première partie, et comment débloquer les autres (recettes, découvertes, boss) ?
+2. Personnages : lesquels en premier, et comment les débloquer (recette, exploit) ?
+3. Clés : en vend-on à l'épicerie, et un boss en donne-t-il toujours une ?
+
 ### Anciennes phases : la version « jeu de plateforme » *(rangée dans `legacy/platformer/`)*
 
 Pour mémoire, le jeu de plateforme « le niveau cuit en temps réel » a été développé jusqu'au 15/12/2026 :
@@ -295,7 +411,7 @@ Objectif : **chaque partie génère des niveaux différents**. On garde le conce
 - 💡 Ennemis qui deviennent des ingrédients une fois vaincus (le navet géant donne des navets)
 - 💡 Clients à servir : des PNJ commandent des plats contre des récompenses (quêtes annexes)
 - 💡 Ustensiles comme armes interchangeables : louche (mêlée), fouet (portée), couteaux (projectiles), poêle (bouclier)
-- 💡 Mode coop local à 2 : chef + commis
+- 💡 Mode coop local à 2 : chef + commis (à rapprocher des personnages de la brigade)
 
 **Contenu et méta**
 - 💡 Livre de recettes illustré (collection)
@@ -333,3 +449,4 @@ Objectif : **chaque partie génère des niveaux différents**. On garde le conce
 6. ~~À quoi servent les cuillères d'or~~ → retirées avec le virage (23/12/2026) ; la monnaie de partie est la pièce, la progression passe par les ingrédients
 7. Armes spéciales : munitions limitées ou non (non pour l'instant, 12 armes sans munitions) ? Combien d'étages pour une partie complète (3 aujourd'hui) ?
 8. Les frigos : garder « un usage, reprise consommée », ou les rendre payants / plus rares en difficulté élevée ?
+9. ~~Rareté, coffre caché, recharge des objets utilisables, clés, arme de départ, mêlée~~ → tranchés le 23/12/2026 (voir phase 0 octies) ; restent le déblocage des armes et des personnages
