@@ -449,4 +449,7 @@ Objectif : **chaque partie génère des niveaux différents**. On garde le conce
 6. ~~À quoi servent les cuillères d'or~~ → retirées avec le virage (23/12/2026) ; la monnaie de partie est la pièce, la progression passe par les ingrédients
 7. Armes spéciales : munitions limitées ou non (non pour l'instant, 12 armes sans munitions) ? Combien d'étages pour une partie complète (3 aujourd'hui) ?
 8. Les frigos : garder « un usage, reprise consommée », ou les rendre payants / plus rares en difficulté élevée ?
-9. ~~Rareté, coffre caché, recharge des objets utilisables, clés, arme de départ, mêlée~~ → tranchés le 23/12/2026 (voir phase 0 octies) ; restent le déblocage des armes et des personnages
+9. ~~Rareté, coffre caché, recharge des objets utilisables, clés, arme de départ, mêlée~~ → tranchés le 23/12/2026 (voir phase 0 octies) ; restent les questions 10 à 12
+10. **Armes** : combien des ~100 armes sont trouvables dans le donjon dès la première partie, et comment débloquer les autres (recettes, découvertes, boss) ?
+11. **Personnages** : lesquels faire en premier (après le chef), et comment les débloquer (recette, exploit) ?
+12. **Clés** : en vend-on à l'épicerie, et un boss en donne-t-il toujours une ?
